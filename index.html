@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ritual Card Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                border-radius: 15px;
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 22px;
+                margin-bottom: 20px;
+                gap: 8px;
+            }
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 768px) {
+            .logo-img {
+                width: 30px;
+                height: 30px;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            input {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        @media (max-width: 768px) {
+            button {
+                padding: 12px;
+                font-size: 14px;
+            }
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .card-preview {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .card-preview.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .card-preview {
+                margin-top: 20px;
+            }
+        }
+
+        .ritual-card-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            overflow: visible;
+        }
+
+        @media (max-width: 768px) {
+            .ritual-card-wrapper {
+                transform: scale(0.9);
+                transform-origin: top center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .ritual-card-wrapper {
+                transform: scale(0.7);
+                transform-origin: top center;
+                margin-bottom: -60px; /* Adjust spacing due to scale */
+            }
+        }
+
+        .ritual-card {
+            position: relative;
+            width: auto;
+            display: inline-block;
+            max-width: 100%;
+            background-color: transparent;
+        }
+
+        @media (max-width: 600px) {
+            .ritual-card {
+                width: 100%;
+            }
+        }
+
+        .card-base {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            width: 100%;
+        }
+
+        .profile-pic-overlay {
+            position: absolute;
+            left: 7.5%;
+            top: 28%;
+            width: 28.5%;
+            height: 46.5%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .profile-pic-overlay img {
+            width: auto;
+            height: auto;
+            max-width: 110%;
+            max-height: 110%;
+            object-fit: contain;
+            transition: all 0.3s ease;
+        }
+
+        .username-overlay {
+            position: absolute;
+            left: 40%;
+            top: 50.5%;
+            font-size: 2.8vw;
+            font-weight: bold;
+            color: #333;
+            pointer-events: none;
+            max-width: 52%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+        }
+
+        @media (min-width: 1200px) {
+            .username-overlay {
+                font-size: 32px;
+            }
+        }
+
+        .barcode-number {
+            position: absolute;
+            left: 40%;
+            top: 68%;
+            font-size: 1.6vw;
+            font-weight: 600;
+            color: #666;
+            pointer-events: none;
+            font-family: 'Courier New', monospace;
+        }
+
+        @media (min-width: 1200px) {
+            .barcode-number {
+                font-size: 18px;
+            }
+        }
+
+        .download-btn {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .mobile-hint {
+            display: none;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-hint {
+                display: block;
+            }
+        }
+
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        canvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <img src="ritual logo.png" alt="Ritual Logo" class="logo-img">
+            Ritual Card Generator
+        </h1>
+        
+        <div class="input-group">
+            <label for="username">X (Twitter) Username</label>
+            <input type="text" id="username" placeholder="Enter username (without @)" autocomplete="off">
+        </div>
+
+        <button onclick="generateCard()">Generate Card</button>
+
+        <div class="loading" id="loading">Loading profile...</div>
+        <div class="error" id="error">Could not fetch profile picture. Please check the username.</div>
+
+        <div class="card-preview" id="cardPreview">
+            <div class="ritual-card-wrapper">
+                <div class="ritual-card" id="captureArea">
+                    <img class="card-base" src="ritual-card-template.png" alt="Ritual Card" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div style="position:absolute;width:100%;height:100%;background:white;border:4px solid black;display:none;align-items:center;justify-content:center;font-size:16px;color:#999;text-align:center;padding:20px;">Please place 'ritual-card-template.png' in the same folder as this HTML file</div>
+                    <div class="profile-pic-overlay">
+                        <img id="profilePic" src="" alt="Profile Picture" crossorigin="anonymous">
+                    </div>
+                    <div class="username-overlay" id="usernameOverlay"></div>
+                    <div class="barcode-number" id="barcodeNumber"></div>
+                </div>
+            </div>
+            <button class="download-btn" id="downloadBtn" onclick="downloadCard()">Download Card</button>
+            <p class="mobile-hint" id="mobileHint">If download doesn't start, long-press the card image to save after clicking download once.</p>
+        </div>
+    </div>
+
+    <canvas id="downloadCanvas"></canvas>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        function generateUniqueNumber(username) {
+            let hash = 0;
+            for (let i = 0; i < username.length; i++) {
+                hash = ((hash << 5) - hash) + username.charCodeAt(i);
+                hash = hash & hash;
+            }
+            const positiveHash = Math.abs(hash);
+            const baseNumber = positiveHash.toString().padStart(12, '0');
+            return baseNumber.slice(0, 4) + '-' + baseNumber.slice(4, 8) + '-' + baseNumber.slice(8, 12);
+        }
+
+        function adjustUsernameFontSize(username) {
+            const overlay = document.getElementById('usernameOverlay');
+            
+            // Truncate logic: if longer than 6 chars, take first 6 and add ...
+            const displayedName = username.length > 6 ? username.substring(0, 6) + '...' : username;
+            overlay.textContent = '@' + displayedName;
+            
+            let baseVw = 2.8; 
+            
+            if (username.length > 15) {
+                baseVw = 2.0;
+            } else if (username.length > 10) {
+                baseVw = 2.4;
+            }
+
+            const isMobile = window.innerWidth <= 768;
+            if (isMobile) {
+                overlay.style.fontSize = (baseVw * 1.5) + 'vw';
+                overlay.style.top = "51%"; 
+            } else {
+                overlay.style.fontSize = baseVw + 'vw';
+            }
+            
+            if (window.innerWidth >= 1200) {
+                 const desktopSize = username.length > 15 ? 20 : (username.length > 10 ? 26 : 32);
+                 overlay.style.fontSize = desktopSize + 'px';
+            }
+        }
+
+        async function generateCard() {
+            const usernameInput = document.getElementById('username').value.trim();
+            const username = usernameInput.replace(/^@/, '');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const cardPreview = document.getElementById('cardPreview');
+            
+            if (!username) {
+                error.textContent = 'Please enter a username';
+                error.classList.add('show');
+                return;
+            }
+
+            loading.classList.add('show');
+            error.classList.remove('show');
+            cardPreview.classList.remove('show');
+
+            const apiSources = [
+                `https://unavatar.io/x/${username}`,
+                `https://avatar.vercel.sh/${username}.svg?size=200`,
+                `https://ui-avatars.com/api/?name=${username}&size=200&background=random`
+            ];
+
+            let loaded = false;
+
+            for (let apiUrl of apiSources) {
+                if (loaded) break;
+                
+                try {
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    
+                    await new Promise((resolve, reject) => {
+                        img.onload = function() {
+                            const profilePic = document.getElementById('profilePic');
+                            profilePic.src = apiUrl;
+                            adjustUsernameFontSize(username);
+                            document.getElementById('barcodeNumber').textContent = generateUniqueNumber(username);
+                            loading.classList.remove('show');
+                            cardPreview.classList.add('show');
+                            loaded = true;
+                            resolve();
+                        };
+                        img.onerror = reject;
+                        setTimeout(() => reject(), 5000);
+                        img.src = apiUrl;
+                    });
+                } catch (err) {
+                    continue;
+                }
+            }
+
+            if (!loaded) {
+                loading.classList.remove('show');
+                error.textContent = 'Could not fetch profile picture. Using default avatar.';
+                error.classList.add('show');
+                const defaultAvatar = `https://ui-avatars.com/api/?name=${username}&size=200&background=4FFFB0&color=000`;
+                document.getElementById('profilePic').src = defaultAvatar;
+                adjustUsernameFontSize(username);
+                document.getElementById('barcodeNumber').textContent = generateUniqueNumber(username);
+                cardPreview.classList.add('show');
+            }
+        }
+
+        async function downloadCard() {
+            const cardElement = document.getElementById('captureArea');
+            const btn = document.getElementById('downloadBtn');
+            const originalText = btn.textContent;
+            
+            btn.textContent = "Processing...";
+            btn.disabled = true;
+
+            try {
+                const canvas = await html2canvas(cardElement, {
+                    scale: 3, 
+                    useCORS: true,
+                    allowTaint: false,
+                    backgroundColor: null,
+                    logging: false,
+                    onclone: (clonedDoc) => {
+                        const wrapper = clonedDoc.querySelector('.ritual-card-wrapper');
+                        if (wrapper) wrapper.style.transform = 'none';
+                    }
+                });
+
+                const dataUrl = canvas.toDataURL("image/png");
+                
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = `ritual-card-${Date.now()}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+                    setTimeout(() => {
+                        const newTab = window.open();
+                        if (newTab) {
+                            newTab.document.write(`<img src="${dataUrl}" style="width:100%; height:auto;" />`);
+                            newTab.document.title = "Save your Ritual Card";
+                        }
+                    }, 500);
+                }
+
+            } catch (error) {
+                console.error('Error capturing card:', error);
+                alert("Mobile download failed. Please try taking a screenshot or use a desktop browser.");
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        document.getElementById('username').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateCard();
+        });
+    </script>
+</body>
+</html>
